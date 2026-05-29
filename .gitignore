@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+
+# data + index files
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# secrets
+.env
+.env.*
+!.env.example
