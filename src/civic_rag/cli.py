@@ -13,6 +13,13 @@ from civic_rag import __version__
 from civic_rag.answer import answer as run_answer
 from civic_rag.chunk import chunk_document
 from civic_rag.embed import get_embedder
+from civic_rag.eval import (
+    evaluate_item,
+    load_gold,
+    render_markdown,
+    score_answer,
+    summarize,
+)
 from civic_rag.ingest import from_convene, load_jsonl
 from civic_rag.retrieve import retrieve
 from civic_rag.store import Store
@@ -135,3 +142,58 @@ def stats(
     with Store(db, dim=embedder.dim) as store:
         d, c = store.count()
     console.print(f"documents: {d}\nchunks:    {c}\npath:      {db}")
+
+
+@app.command(name="eval")
+def eval_cmd(
+    gold: Path = typer.Argument(..., help="Path to the gold-set JSONL."),
+    db: Path = typer.Option(None, help="SQLite path. Defaults to ./civic-rag.db."),
+    report: Path = typer.Option(None, help="Write a Markdown report to this path."),
+    answer_each: bool = typer.Option(
+        False, "--answer", help="Also generate Claude answers and score must_say/must_not_say."
+    ),
+) -> None:
+    """Run the eval harness over a gold-set JSONL and print metrics.
+
+    Mechanical metrics (retrieval@k, MRR) run without an API key. Adding
+    `--answer` also calls the model for each question and scores the answer
+    against the gold must_say / must_not_say keywords.
+    """
+    db = db or _default_db()
+    if not db.exists():
+        console.print(f"[red]no index at {db}[/]")
+        raise typer.Exit(1)
+
+    items = load_gold(gold)
+    embedder = get_embedder()
+    results = []
+    with Store(db, dim=embedder.dim) as store:
+        for item in items:
+            r = evaluate_item(item, store, embedder)
+            if answer_each:
+                hits = [
+                    h
+                    for h in (
+                        retrieve(item.question, store, embedder, k=8)
+                    )
+                ]
+                ans = run_answer(item.question, hits)
+                r.answer_text = ans.text
+                r.must_say_passed, r.must_not_say_passed = score_answer(item, ans.text)
+            results.append(r)
+
+    summary = summarize(results)
+    console.print(f"\n[bold]civic-rag eval[/] · n={summary.n}")
+    for k in (1, 3, 5, 10):
+        console.print(f"  recall@{k}: {summary.retrieval_at_k.get(k, 0):.2%}")
+    console.print(f"  MRR:       {summary.mrr:.3f}")
+    if summary.correctness is not None:
+        console.print(f"  answer correctness: {summary.correctness:.2%}")
+    if summary.negative_handled is not None:
+        console.print(f"  negative handled:   {summary.negative_handled:.2%}")
+
+    if report:
+        md = render_markdown(results, summary)
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(md)
+        console.print(f"\n[green]report written:[/] {report}")

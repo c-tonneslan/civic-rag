@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "civic-rag"
-version = "0.1.0"
+version = "0.2.0"
 description = "Ask questions about city council legislation. Hybrid retrieval over Legistar data, cited answers from Claude."
 readme = "README.md"
 license = { text = "MIT" }

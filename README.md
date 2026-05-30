@@ -91,9 +91,36 @@ civic-rag ask "who sponsored the 2024 short-term rental bill?" --show-sources
   asks for an answer that cites them by number. The CLI then parses the `[n]`
   markers back out and prints the source URLs alongside.
 
+## Eval
+
+`civic-rag eval eval/gold.jsonl --db data/philly.db` runs the gold set (25
+questions about Q1 2024 Philadelphia legislation) and reports retrieval@k,
+MRR, and answer correctness. `--report eval/report.md` writes a Markdown
+report with per-question status and a misses section.
+
+Mechanical metrics need no API key. Add `--answer` to also call the model on
+each question and score against the gold `must_say` / `must_not_say` keyword
+lists.
+
+Baseline on the current index (sentence-transformers + sqlite-vec + BM25
+hybrid, RRF k=60):
+
+| metric | value |
+|---|---|
+| recall@1 | 72.7% |
+| recall@3 | 72.7% |
+| recall@5 | 81.8% |
+| recall@10 | 81.8% |
+| MRR | 0.745 |
+
+Misses on the baseline are mostly vocabulary mismatches between the question
+("predatory landlords") and the bill text ("penalties on applicants"). A
+reranker pass between retrieve and answer should close most of that gap.
+
 ## Status
 
-v0.1 is working end-to-end on Philly. The eval harness and reranker are next.
+v0.2 has the eval harness and a defensible baseline. Reranker, Voyage
+embeddings as default, and Anthropic judge for faithfulness are next.
 
 ## License
 

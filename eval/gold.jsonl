@@ -1,0 +1,25 @@
+{"id": "q01", "question": "What did Council do about the Housing Trust Fund in Q1 2024?", "expected_matters": ["ocd-bill/phila-24495"], "must_say": ["240062", "housing trust fund"], "must_not_say": [], "kind": "specific"}
+{"id": "q02", "question": "Did Council create a task force on food insecurity?", "expected_matters": ["ocd-bill/phila-24558"], "must_say": ["240125-A", "food insecurity"], "must_not_say": [], "kind": "yes-no-with-cite"}
+{"id": "q03", "question": "What zoning amendments did Council pass affecting floor area or dwelling units?", "expected_matters": ["ocd-bill/phila-24491"], "must_say": ["240058"], "must_not_say": [], "kind": "specific"}
+{"id": "q04", "question": "What's the bill authorizing Pat's King of Steaks to vend?", "expected_matters": ["ocd-bill/phila-24556"], "must_say": ["240123", "Pat"], "must_not_say": [], "kind": "specific"}
+{"id": "q05", "question": "Were there hearings authorized on a particular subject in early 2024?", "expected_matters": ["ocd-bill/phila-24569"], "must_say": ["hearings"], "must_not_say": [], "kind": "topical"}
+{"id": "q06", "question": "What street vending regulations did Council amend?", "expected_matters": ["ocd-bill/phila-24447"], "must_say": ["240014", "vending"], "must_not_say": [], "kind": "specific"}
+{"id": "q07", "question": "Did Council pass anything about cannabis dispensaries?", "expected_matters": [], "must_say": [], "must_not_say": ["240"], "kind": "negative"}
+{"id": "q08", "question": "What Black History Month honors did Council pass in February 2024?", "expected_matters": [], "must_say": ["Black History"], "must_not_say": [], "kind": "topical"}
+{"id": "q09", "question": "Who did Council recognize as Educator of the Month in Q1 2024?", "expected_matters": [], "must_say": ["Elaine Estes"], "must_not_say": [], "kind": "specific"}
+{"id": "q10", "question": "What did Council pass about Career and Technical Education Month?", "expected_matters": ["ocd-bill/phila-24500"], "must_say": ["240067"], "must_not_say": [], "kind": "specific"}
+{"id": "q11", "question": "Did Council pass any bills targeting predatory landlords or rental practices?", "expected_matters": ["ocd-bill/phila-24553"], "must_say": ["penalties"], "must_not_say": [], "kind": "topical"}
+{"id": "q12", "question": "What did the Audenried High School Girls Basketball Team get from Council?", "expected_matters": [], "must_say": ["Audenried", "basketball"], "must_not_say": [], "kind": "specific"}
+{"id": "q13", "question": "Did Council pass anything about cryptocurrency or digital assets?", "expected_matters": [], "must_say": [], "must_not_say": ["240"], "kind": "negative"}
+{"id": "q14", "question": "What parking-related ordinances did Council consider?", "expected_matters": [], "must_say": ["parking"], "must_not_say": [], "kind": "topical"}
+{"id": "q15", "question": "Who was reappointed as Chief Assessment Officer?", "expected_matters": [], "must_say": ["James Aros"], "must_not_say": [], "kind": "specific"}
+{"id": "q16", "question": "What sidewalk café encroachment did Council authorize?", "expected_matters": ["ocd-bill/phila-24554"], "must_say": ["sidewalk café"], "must_not_say": [], "kind": "specific"}
+{"id": "q17", "question": "Did Council declare a month in honor of Irish heritage?", "expected_matters": [], "must_say": ["Irish"], "must_not_say": [], "kind": "yes-no-with-cite"}
+{"id": "q18", "question": "What did Council say about Colorectal Cancer Awareness Month?", "expected_matters": [], "must_say": ["Colorectal"], "must_not_say": [], "kind": "specific"}
+{"id": "q19", "question": "Did Council pass any tax abatements for new construction?", "expected_matters": [], "must_say": [], "must_not_say": ["tax abatement"], "kind": "negative"}
+{"id": "q20", "question": "What Streetery encroachments did Council authorize?", "expected_matters": ["ocd-bill/phila-24555"], "must_say": ["Streetery"], "must_not_say": [], "kind": "topical"}
+{"id": "q21", "question": "Did Council recognize anyone for Black History Month accomplishments?", "expected_matters": [], "must_say": ["Black History"], "must_not_say": [], "kind": "topical"}
+{"id": "q22", "question": "What did Council pass about regulating businesses or professions?", "expected_matters": [], "must_say": ["Title 9", "Regulation of Businesses"], "must_not_say": [], "kind": "topical"}
+{"id": "q23", "question": "Who chairs the Southeastern Pennsylvania Transportation Authority board?", "expected_matters": [], "must_say": ["Lawrence"], "must_not_say": [], "kind": "specific"}
+{"id": "q24", "question": "Did Council pass any rent-control legislation?", "expected_matters": [], "must_say": [], "must_not_say": ["240"], "kind": "negative"}
+{"id": "q25", "question": "What did Council say about food insecurity beyond creating a task force?", "expected_matters": ["ocd-bill/phila-24558"], "must_say": ["food insecurity"], "must_not_say": [], "kind": "topical"}
