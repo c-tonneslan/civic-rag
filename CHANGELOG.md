@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `civic-rag stats` now breaks documents down by kind (matter / event)
+  and by jurisdiction, and reports the date range covered by
+  `introduced_date`. Useful when an index has been built from several
+  convene pulls and you want to confirm it covers what you expect
+  before running a question against it.
 - `civic-rag eval --kind <kind>` filters the gold set to one (or several,
   via repeated flags) kinds. Useful when iterating on a specific cohort
   like `--kind negative` or `--kind yes-no-with-cite`.

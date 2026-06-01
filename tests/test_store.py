@@ -77,6 +77,46 @@ def test_vec_search_returns_nearest(store: Store):
     assert store.get_chunk(top)[0].id == chunks[1].id
 
 
+def test_count_by_groups_by_kind_and_jurisdiction(store: Store):
+    docs = [
+        Document(id="m1", source_id="ocd-matter/1", kind="matter",
+                 jurisdiction="philadelphia", identifier="1", title="t", body="b"),
+        Document(id="m2", source_id="ocd-matter/2", kind="matter",
+                 jurisdiction="philadelphia", identifier="2", title="t", body="b"),
+        Document(id="e1", source_id="ocd-event/1", kind="event",
+                 jurisdiction="chicago", identifier="3", title="t", body="b"),
+    ]
+    store.upsert_documents(docs)
+    assert dict(store.count_by("kind")) == {"matter": 2, "event": 1}
+    assert dict(store.count_by("jurisdiction")) == {"philadelphia": 2, "chicago": 1}
+
+
+def test_count_by_rejects_arbitrary_columns(store: Store):
+    # The function interpolates the column name into the SQL, so it has to
+    # reject anything outside the small allowlist.
+    with pytest.raises(ValueError):
+        store.count_by("title")
+    with pytest.raises(ValueError):
+        store.count_by("body; DROP TABLE documents; --")
+
+
+def test_date_range_returns_min_max_introduced_date(store: Store):
+    docs = [
+        Document(id="a", source_id="ocd/a", kind="matter", jurisdiction="phl",
+                 identifier="1", title="t", body="b", introduced_date="2024-02-15"),
+        Document(id="b", source_id="ocd/b", kind="matter", jurisdiction="phl",
+                 identifier="2", title="t", body="b", introduced_date="2024-05-01"),
+        Document(id="c", source_id="ocd/c", kind="event", jurisdiction="phl",
+                 identifier="3", title="t", body="b"),  # no introduced_date
+    ]
+    store.upsert_documents(docs)
+    assert store.date_range() == ("2024-02-15", "2024-05-01")
+
+
+def test_date_range_empty_when_no_documents(store: Store):
+    assert store.date_range() == (None, None)
+
+
 def test_upsert_replaces_existing_chunk(store: Store):
     docs = _make_docs()[:1]
     store.upsert_documents(docs)

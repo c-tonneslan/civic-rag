@@ -243,3 +243,27 @@ class Store:
         d = self.conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0]
         c = self.conn.execute("SELECT COUNT(*) FROM chunks").fetchone()[0]
         return d, c
+
+    def count_by(self, column: str) -> list[tuple[str, int]]:
+        """Group document count by one of {'kind', 'jurisdiction'}.
+
+        Restricted to known columns so the call site can't smuggle in
+        arbitrary SQL.
+        """
+        if column not in {"kind", "jurisdiction"}:
+            raise ValueError(f"count_by only groups by kind or jurisdiction, got {column!r}")
+        rows = self.conn.execute(
+            f"SELECT {column}, COUNT(*) FROM documents GROUP BY {column} ORDER BY 2 DESC"
+        ).fetchall()
+        return [(r[0] or "", r[1]) for r in rows]
+
+    def date_range(self) -> tuple[str | None, str | None]:
+        """Min and max introduced_date over indexed documents, or (None, None)
+        when no document carries one."""
+        row = self.conn.execute(
+            "SELECT MIN(introduced_date), MAX(introduced_date) FROM documents "
+            "WHERE introduced_date IS NOT NULL AND introduced_date != ''"
+        ).fetchone()
+        if row is None or row[0] is None:
+            return None, None
+        return row[0], row[1]

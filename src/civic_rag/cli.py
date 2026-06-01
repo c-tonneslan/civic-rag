@@ -141,7 +141,19 @@ def stats(
     embedder = get_embedder()
     with Store(db, dim=embedder.dim) as store:
         d, c = store.count()
+        by_kind = store.count_by("kind")
+        by_juris = store.count_by("jurisdiction")
+        earliest, latest = store.date_range()
+
     console.print(f"documents: {d}\nchunks:    {c}\npath:      {db}")
+    if by_kind:
+        kinds = "  ".join(f"{k or 'unknown'}={n}" for k, n in by_kind)
+        console.print(f"by kind:   {kinds}")
+    if len(by_juris) > 1 or (by_juris and by_juris[0][0]):
+        juris = "  ".join(f"{j or 'unknown'}={n}" for j, n in by_juris)
+        console.print(f"by city:   {juris}")
+    if earliest and latest:
+        console.print(f"dates:     {earliest} → {latest}")
 
 
 @app.command(name="eval")
