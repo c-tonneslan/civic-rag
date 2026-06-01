@@ -152,6 +152,14 @@ def eval_cmd(
     answer_each: bool = typer.Option(
         False, "--answer", help="Also generate Claude answers and score must_say/must_not_say."
     ),
+    kinds: list[str] = typer.Option(
+        None,
+        "--kind",
+        help=(
+            "Only score items whose `kind` matches. Repeat for several "
+            "(e.g. --kind specific --kind yes-no-with-cite). Default: all."
+        ),
+    ),
 ) -> None:
     """Run the eval harness over a gold-set JSONL and print metrics.
 
@@ -165,6 +173,16 @@ def eval_cmd(
         raise typer.Exit(1)
 
     items = load_gold(gold)
+    if kinds:
+        wanted = set(kinds)
+        before = len(items)
+        items = [it for it in items if it.kind in wanted]
+        if not items:
+            console.print(
+                f"[red]no items match --kind {sorted(wanted)} "
+                f"(gold set has {before} items)[/]"
+            )
+            raise typer.Exit(2)
     embedder = get_embedder()
     results = []
     with Store(db, dim=embedder.dim) as store:

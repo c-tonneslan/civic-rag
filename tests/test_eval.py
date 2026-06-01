@@ -95,3 +95,53 @@ def test_summarize_handles_no_expected_matters():
     # All recall@k values should be zero (no positives to recall).
     assert all(v == 0.0 for v in s.retrieval_at_k.values())
     assert s.mrr == 0.0
+
+
+def test_negative_handled_follows_must_not_say():
+    # The previous metric hardcoded "240" as a stand-in for any Philly 2024
+    # matter id. Once the index covered different cities or years it silently
+    # broke (a clean negative answer that happened to mention "240" got
+    # flagged, and a wrong answer that didn't was treated as correct).
+    g_clean = GoldItem(
+        id="n1",
+        question="Did Council pass anything about X?",
+        expected_matters=[],
+        must_not_say=["X"],
+        kind="negative",
+    )
+    g_leaky = GoldItem(
+        id="n2",
+        question="Did Council pass anything about Y?",
+        expected_matters=[],
+        must_not_say=["Y"],
+        kind="negative",
+    )
+    clean = ItemResult(
+        item=g_clean,
+        answer_text="No, nothing on that.",
+        must_say_passed=True,
+        must_not_say_passed=True,
+    )
+    leaky = ItemResult(
+        item=g_leaky,
+        answer_text="Yes, Council passed Y.",
+        must_say_passed=True,
+        must_not_say_passed=False,
+    )
+    s = summarize([clean, leaky])
+    assert s.negative_handled == 0.5
+
+
+def test_negative_handled_skips_items_without_must_not_say():
+    # A negative item with no must_not_say has nothing to grade against; it
+    # should be skipped rather than counted as a vacuous pass. With every
+    # negative skipped, negative_handled is None.
+    g = GoldItem(id="n", question="?", expected_matters=[], kind="negative")
+    r = ItemResult(
+        item=g,
+        answer_text="anything",
+        must_say_passed=True,
+        must_not_say_passed=None,
+    )
+    s = summarize([r])
+    assert s.negative_handled is None

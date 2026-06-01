@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- `civic-rag eval --kind <kind>` filters the gold set to one (or several,
+  via repeated flags) kinds. Useful when iterating on a specific cohort
+  like `--kind negative` or `--kind yes-no-with-cite`.
+- `negative_handled` now reads each gold item's `must_not_say` list
+  rather than checking for the literal string `"240"`. The old check was
+  pinned to Philly 2024 matter ids and silently misgraded answers once
+  the index covered any other jurisdiction or year. Negatives without a
+  `must_not_say` sit out of the metric instead of being treated as
+  vacuous passes.
+
 ## 0.2.0 — 2026-05-30
 
 Eval harness and a real baseline.

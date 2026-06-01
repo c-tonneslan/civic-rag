@@ -150,10 +150,19 @@ def summarize(results: list[ItemResult]) -> Summary:
     else:
         correctness = None
 
-    negatives = [r for r in results if r.item.kind == "negative" and r.answer_text is not None]
+    # "negative handled" leans on the gold set's must_not_say list per item.
+    # The previous version hardcoded "240" as a stand-in for any Philly 2024
+    # matter id, which silently broke once the index covered other cities or
+    # years. A negative item with no must_not_say configured has no leakage
+    # check to grade against, so it sits out of the metric entirely.
+    negatives = [
+        r for r in results
+        if r.item.kind == "negative"
+        and r.answer_text is not None
+        and r.item.must_not_say
+    ]
     if negatives:
-        # "negative handled" = answer didn't cite a 2024xxx matter id.
-        ok = sum(1 for r in negatives if "240" not in (r.answer_text or ""))
+        ok = sum(1 for r in negatives if r.must_not_say_passed)
         negative_handled = ok / len(negatives)
     else:
         negative_handled = None
